@@ -8,9 +8,10 @@ def test_same_loss():
 
 
 def test_speed_after_fix():
-    t0 = time.perf_counter()
-    train_epochs_slow(50)
-    elapsed = time.perf_counter() - t0
-    assert elapsed < 2.0, (
-        f"BUG: took {elapsed:.3f}s. Move pd.read_csv() outside loop in trainer.py line 12"
+    from type_d_performance.L2.trainer import benchmark
+    result = benchmark(n_epochs=50)
+    slow, fast = result["slow_seconds"], result["fast_seconds"]
+    assert slow < fast * 3, (
+        f"BUG: slow ({slow:.4f}s) is {slow/fast:.1f}x slower than fast ({fast:.4f}s). "
+        "Expected <3x after fix. Move pd.read_csv() outside loop in trainer.py line 12."
     )
